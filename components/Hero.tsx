@@ -6,7 +6,7 @@ import { staggerContainer, fadeUp } from '../hooks/useScrollReveal';
 
 export const Hero: React.FC = () => {
   return (
-    <section id="home" className="scroll-mt-20 pt-28 pb-20 md:pt-40 md:pb-32 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto flex flex-col items-start justify-center min-h-[80vh]">
+    <section id="home" className="scroll-mt-20 pt-28 pb-20 md:pt-40 md:pb-32 px-4 sm:px-6 lg:px-12 xl:px-16 max-w-[1440px] mx-auto flex flex-col items-start justify-center min-h-[80vh]">
       <motion.div
         className="space-y-6 max-w-3xl"
         variants={staggerContainer(0.12, 0.1)}

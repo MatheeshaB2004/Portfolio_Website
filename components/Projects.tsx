@@ -12,7 +12,7 @@ export const Projects: React.FC = () => {
     <section id="projects" className="scroll-mt-20 py-20 relative overflow-hidden">
       <div className="ambient-orb ambient-orb-cyan orb-top-right" />
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-12 xl:px-16">
         {/* Heading */}
         <motion.div
           ref={heading.ref}

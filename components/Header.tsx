@@ -58,7 +58,7 @@ export const Header: React.FC<HeaderProps> = ({ darkMode, toggleTheme }) => {
       transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
       className="fixed w-full top-0 z-50 bg-white/80 dark:bg-black/60 backdrop-blur-md border-b border-gray-200 dark:border-white/8 transition-colors duration-300"
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-12 xl:px-16">
         <div className="flex justify-between items-center h-16">
 
           {/* Logo */}
