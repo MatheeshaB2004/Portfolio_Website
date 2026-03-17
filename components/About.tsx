@@ -1,70 +1,150 @@
-import React from 'react';
-import { User, Target, BookOpen } from 'lucide-react';
+import React, { useState, useEffect, useRef } from 'react';
+import { motion } from 'framer-motion';
+import { useScrollReveal, fadeUp, staggerContainer } from '../hooks/useScrollReveal';
 import { PERSONAL_DETAILS } from '../constants';
 
 export const About: React.FC = () => {
+  const heading    = useScrollReveal();
+  const content    = useScrollReveal();
+  const sectionRef = useRef<HTMLDivElement>(null);
+
+  // true  = suit is ON  (section is NOT in view → user scrolled away)
+  // false = suit is OFF (section IS  in view → reveal real face)
+  const [suitOn, setSuitOn] = useState(false);
+
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => setSuitOn(!entry.isIntersecting),
+      { threshold: 0.25 }
+    );
+    observer.observe(el);
+    return () => observer.unobserve(el);
+  }, []);
+
   return (
-    <section id="about" className="scroll-mt-20 py-20 bg-gray-50 dark:bg-slate-800/50 transition-colors">
+    <section
+      ref={sectionRef}
+      id="about"
+      className="scroll-mt-20 py-20 bg-gray-50 dark:bg-transparent relative overflow-hidden"
+    >
+      <div className="ambient-orb ambient-orb-teal orb-top-right" />
+
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center mb-16">
+
+        {/* Heading */}
+        <motion.div
+          ref={heading.ref}
+          animate={heading.controls}
+          initial="hidden"
+          variants={fadeUp}
+          className="text-center mb-16"
+        >
           <h2 className="text-3xl font-bold text-gray-900 dark:text-white sm:text-4xl">About Me</h2>
-          <div className="w-20 h-1.5 bg-primary mx-auto mt-4 rounded-full"></div>
-        </div>
+          <div className="w-20 h-1.5 bg-primary mx-auto mt-4 rounded-full" />
+        </motion.div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
-          <div className="space-y-6">
-            <p className="text-lg text-gray-600 dark:text-gray-300 leading-relaxed">
+
+          {/* ── LEFT: Text ────────────────────────────────────────────── */}
+          <motion.div
+            ref={content.ref}
+            animate={content.controls}
+            initial="hidden"
+            variants={staggerContainer(0.15)}
+            className="space-y-6"
+          >
+            <motion.p variants={fadeUp} className="text-lg text-gray-600 dark:text-gray-300 leading-relaxed">
               {PERSONAL_DETAILS.summary}
-            </p>
-            <p className="text-lg text-gray-600 dark:text-gray-300 leading-relaxed">
-              My journey involves a balanced mix of academic learning and practical application. 
+            </motion.p>
+            <motion.p variants={fadeUp} className="text-lg text-gray-600 dark:text-gray-300 leading-relaxed">
+              My journey involves a balanced mix of academic learning and practical application.
               I am passionate about creating clean, efficient code and intuitive user interfaces.
-            </p>
-          </div>
+            </motion.p>
 
-          <div className="grid grid-cols-1 gap-6">
-            <div className="bg-white dark:bg-slate-800 p-6 rounded-xl shadow-sm border border-gray-100 dark:border-slate-700 hover:shadow-md transition-shadow">
-              <div className="flex items-start">
-                <div className="flex-shrink-0 p-3 bg-blue-100 dark:bg-blue-900/50 rounded-lg">
-                  <User className="w-6 h-6 text-primary" />
-                </div>
-                <div className="ml-4">
-                  <h3 className="text-lg font-semibold text-gray-900 dark:text-white">Profile</h3>
-                  <p className="mt-2 text-gray-600 dark:text-gray-400">
-                    CS Undergraduate at IIT affiliated with UoW.
-                  </p>
-                </div>
-              </div>
-            </div>
+            {/* Tag pills */}
+            <motion.div variants={fadeUp} className="flex flex-wrap gap-3 pt-2">
+              {['💻 Full Stack Dev', '🎓 CS Undergraduate', '🚀 Industry Placement Seeker'].map((tag) => (
+                <span
+                  key={tag}
+                  className="px-4 py-2 rounded-full text-sm font-medium bg-primary/10 text-primary dark:bg-primary/20 dark:text-indigo-300 border border-primary/20"
+                >
+                  {tag}
+                </span>
+              ))}
+            </motion.div>
+          </motion.div>
 
-            <div className="bg-white dark:bg-slate-800 p-6 rounded-xl shadow-sm border border-gray-100 dark:border-slate-700 hover:shadow-md transition-shadow">
-              <div className="flex items-start">
-                <div className="flex-shrink-0 p-3 bg-indigo-100 dark:bg-indigo-900/50 rounded-lg">
-                  <Target className="w-6 h-6 text-indigo-600 dark:text-indigo-400" />
-                </div>
-                <div className="ml-4">
-                  <h3 className="text-lg font-semibold text-gray-900 dark:text-white">Career Objective</h3>
-                  <p className="mt-2 text-gray-600 dark:text-gray-400">
-                    Seeking industry placement to enhance problem-solving, coding, and teamwork capabilities in a professional environment.
-                  </p>
-                </div>
-              </div>
-            </div>
+          {/* ── RIGHT: Photo crossfade with AI-suited version ──────────── */}
+          <motion.div
+            animate={content.controls}
+            initial="hidden"
+            variants={fadeUp}
+            className="flex justify-center"
+          >
+            <div className="relative w-72 h-80 md:w-80 md:h-96">
 
-            <div className="bg-white dark:bg-slate-800 p-6 rounded-xl shadow-sm border border-gray-100 dark:border-slate-700 hover:shadow-md transition-shadow">
-              <div className="flex items-start">
-                <div className="flex-shrink-0 p-3 bg-emerald-100 dark:bg-emerald-900/50 rounded-lg">
-                  <BookOpen className="w-6 h-6 text-emerald-600 dark:text-emerald-400" />
-                </div>
-                <div className="ml-4">
-                  <h3 className="text-lg font-semibold text-gray-900 dark:text-white">Focus</h3>
-                  <p className="mt-2 text-gray-600 dark:text-gray-400">
-                    Full Stack Development, Web Technologies, and Software Engineering principles.
-                  </p>
-                </div>
+              {/* Normal photo — fades OUT when suit goes on */}
+              <motion.div
+                className="absolute inset-0 rounded-2xl overflow-hidden border-2 border-white/20 shadow-2xl"
+                animate={{ opacity: suitOn ? 0 : 1 }}
+                transition={{ duration: 0.7, ease: 'easeInOut' }}
+              >
+                <img
+                  src="/me.jpeg"
+                  alt="Matheesha Talagune"
+                  className="w-full h-full object-cover object-top"
+                />
+              </motion.div>
+
+              {/* AI Suited photo — fades IN when suit goes on */}
+              <motion.div
+                className="absolute inset-0 rounded-2xl overflow-hidden border-2 shadow-2xl"
+                initial={{ opacity: 0, y: 16 }}
+                animate={
+                  suitOn
+                    ? { opacity: 1, y: 0,  borderColor: 'rgba(250,204,21,0.45)' }
+                    : { opacity: 0, y: 16, borderColor: 'rgba(255,255,255,0.10)' }
+                }
+                transition={{ duration: 0.7, ease: 'easeInOut' }}
+              >
+                <img
+                  src="/me-suited.png"
+                  alt="Matheesha in Space Suit"
+                  className="w-full h-full object-cover object-top"
+                />
+                {/* Subtle golden visor atmosphere overlay */}
+                <div className="absolute inset-0 bg-gradient-to-t from-yellow-500/10 via-transparent to-transparent pointer-events-none" />
+              </motion.div>
+
+              {/* Glow ring — indigo normally, gold when suited */}
+              <motion.div
+                className="absolute -inset-1 rounded-2xl blur-md -z-10"
+                animate={
+                  suitOn
+                    ? { background: 'radial-gradient(ellipse, rgba(250,204,21,0.35) 0%, rgba(234,179,8,0.1) 60%, transparent 100%)' }
+                    : { background: 'radial-gradient(ellipse, rgba(79,110,247,0.30) 0%, rgba(109,40,217,0.15) 60%, transparent 100%)' }
+                }
+                transition={{ duration: 0.7 }}
+              />
+
+              {/* Status label */}
+              <div className="absolute -bottom-8 left-0 right-0 flex justify-center">
+                <motion.span
+                  key={suitOn ? 'suited' : 'casual'}
+                  initial={{ opacity: 0, y: -4 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.4 }}
+                  className="text-xs text-gray-400 dark:text-gray-500 font-medium tracking-wide"
+                >
+                  {suitOn ? '🚀 Ready for space!' : '👋 Scroll away to suit up!'}
+                </motion.span>
               </div>
+
             </div>
-          </div>
+          </motion.div>
+
         </div>
       </div>
     </section>

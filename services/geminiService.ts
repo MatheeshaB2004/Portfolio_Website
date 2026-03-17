@@ -30,13 +30,13 @@ export const sendMessageToGemini = async (message: string): Promise<string> => {
 
   try {
     const response: GenerateContentResponse = await ai.models.generateContent({
-      model: 'gemini-2.5-flash',
+      model: 'gemini-1.5-flash',
       contents: message,
       config: {
         systemInstruction: SYSTEM_INSTRUCTION,
       }
     });
-    
+
     return response.text || "I didn't catch that. Could you rephrase?";
   } catch (error) {
     console.error("Gemini API Error:", error);

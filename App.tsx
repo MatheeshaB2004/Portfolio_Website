@@ -10,9 +10,10 @@ import { Contact } from './components/Contact';
 import { Footer } from './components/Footer';
 import { GeminiChat } from './components/GeminiChat';
 import { ScrollToTop } from './components/ScrollToTop';
+import { ParticleBackground } from './components/ParticleBackground';
 
 const App: React.FC = () => {
-  const [darkMode, setDarkMode] = useState<boolean>(false);
+  const [darkMode, setDarkMode] = useState<boolean>(true); // Space theme defaults to dark
 
   useEffect(() => {
     // Check system preference on mount
@@ -35,19 +36,25 @@ const App: React.FC = () => {
 
   return (
     <div className="min-h-screen flex flex-col relative">
-      <Header darkMode={darkMode} toggleTheme={toggleTheme} />
-      
-      <main className="flex-grow">
-        <Hero />
-        <About />
-        <Education />
-        <Skills />
-        <Projects />
-        <Achievements />
-        <Contact />
-      </main>
+      {/* Global particle constellation canvas — fixed behind all content */}
+      <ParticleBackground darkMode={darkMode} />
 
-      <Footer />
+      {/* All page content sits above the canvas via z-index */}
+      <div className="relative z-10 flex flex-col min-h-screen">
+        <Header darkMode={darkMode} toggleTheme={toggleTheme} />
+        
+        <main className="flex-grow">
+          <Hero />
+          <About />
+          <Education />
+          <Skills />
+          <Projects />
+          <Achievements />
+          <Contact />
+        </main>
+
+        <Footer />
+      </div>
 
       <ScrollToTop />
       {/* AI Assistant Floating Action Button */}

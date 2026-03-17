@@ -11,9 +11,9 @@
         theme: {
           extend: {
             colors: {
-              primary: '#2563eb', // Blue-600
-              secondary: '#475569', // Slate-600
-              dark: '#0f172a', // Slate-900
+              primary:   '#4f6ef7',   // Cosmic indigo-blue
+              secondary: '#64748b',   // Slate-500
+              dark:      '#000008',   // Deep space black
             },
             fontFamily: {
               sans: ['Inter', 'sans-serif'],
@@ -25,6 +25,17 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <style>
       body { font-family: 'Inter', sans-serif; }
+
+      /* Particle canvas layer */
+      .particle-canvas {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 0;
+        pointer-events: none;
+      }
       /* Custom scrollbar for webkit */
       ::-webkit-scrollbar {
         width: 8px;
@@ -39,6 +50,88 @@
       .dark ::-webkit-scrollbar-thumb {
         background-color: #475569;
       }
+
+      /* Cinematic space edge darkening — deeper at corners */
+      body::after {
+        content: '';
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        z-index: 1;
+        background: radial-gradient(
+          ellipse at center,
+          transparent 55%,
+          rgba(0, 0, 10, 0.45) 100%
+        );
+        transition: opacity 0.4s ease;
+        opacity: 0;
+      }
+      .dark body::after, html.dark body::after {
+        opacity: 1;
+      }
+
+      /* ── NEBULA AMBIENT ORBS ──────────────────────────────── */
+      .ambient-orb {
+        position: absolute;
+        border-radius: 50%;
+        pointer-events: none;
+        z-index: 0;
+        filter: blur(110px);
+        opacity: 0;
+        transition: opacity 0.6s ease;
+      }
+      .dark .ambient-orb { opacity: 1; }
+
+      /* Deep space purple nebula */
+      .ambient-orb-teal {
+        background: radial-gradient(circle, rgba(88, 28, 135, 0.18) 0%, transparent 70%);
+        width: 600px;
+        height: 600px;
+      }
+      /* Cosmic blue nebula */
+      .ambient-orb-indigo {
+        background: radial-gradient(circle, rgba(30, 58, 138, 0.15) 0%, transparent 70%);
+        width: 500px;
+        height: 500px;
+      }
+      /* Faint dusty rose nebula */
+      .ambient-orb-cyan {
+        background: radial-gradient(circle, rgba(109, 40, 217, 0.12) 0%, transparent 70%);
+        width: 500px;
+        height: 500px;
+      }
+
+      /* Orb position helpers */
+      .orb-top-right    { top: -80px;  right: -80px;  }
+      .orb-bottom-left  { bottom: -80px; left: -80px; }
+      .orb-center-right { top: 50%; right: -100px; transform: translateY(-50%); }
+      .orb-center-left  { top: 50%; left: -100px;  transform: translateY(-50%); }
+      .orb-top-left     { top: -80px;  left: -80px;  }
+
+      /* ── SPACE DARK MODE: sections transparent over starfield ── */
+      html.dark #home,
+      html.dark #about,
+      html.dark #education,
+      html.dark #skills,
+      html.dark #projects,
+      html.dark #achievements,
+      html.dark #contact {
+        background: transparent !important;
+      }
+
+      /* Glassmorphism cards in dark/space mode */
+      html.dark .bg-white {
+        background: rgba(255, 255, 255, 0.04) !important;
+        -webkit-backdrop-filter: blur(12px);
+        backdrop-filter: blur(12px);
+        border-color: rgba(255, 255, 255, 0.08) !important;
+      }
+      html.dark .bg-slate-800 {
+        background: rgba(255, 255, 255, 0.04) !important;
+        -webkit-backdrop-filter: blur(12px);
+        backdrop-filter: blur(12px);
+        border-color: rgba(255, 255, 255, 0.08) !important;
+      }
     </style>
   <script type="importmap">
 {
@@ -52,7 +145,8 @@
 }
 </script>
 </head>
-  <body class="bg-gray-50 text-gray-900 dark:bg-slate-900 dark:text-gray-100 transition-colors duration-300">
+  <body class="bg-gray-50 text-gray-900 dark:bg-black dark:text-gray-100 transition-colors duration-300">
     <div id="root"></div>
+    <script type="module" src="/index.tsx"></script>
   </body>
 </html>
