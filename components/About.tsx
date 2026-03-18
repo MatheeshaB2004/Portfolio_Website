@@ -274,7 +274,7 @@ export const About: React.FC = () => {
             animate={content.controls}
             initial="hidden"
             variants={fadeUp}
-            className="flex justify-end items-start -mt-28"
+            className="flex justify-center md:justify-end items-start mt-12 md:-mt-28"
           >
             <div className="relative w-full max-w-[28rem] h-[32rem] md:h-[38rem]">
               <motion.div
