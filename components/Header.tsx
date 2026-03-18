@@ -1,7 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Menu, X, Moon, Sun } from 'lucide-react';
+import { gsap } from 'gsap';
+import { ScrollToPlugin } from 'gsap/ScrollToPlugin';
 import { PERSONAL_DETAILS } from '../constants';
+
+gsap.registerPlugin(ScrollToPlugin);
 
 interface HeaderProps {
   darkMode: boolean;
@@ -45,7 +49,12 @@ export const Header: React.FC<HeaderProps> = ({ darkMode, toggleTheme }) => {
     const targetId = href.replace('#', '');
     const element = document.getElementById(targetId);
     if (element) {
-      element.scrollIntoView({ behavior: 'smooth' });
+      // Use GSAP's ScrollToPlugin instead of native scrollIntoView to prevent layout jumps with ScrollTrigger pins
+      gsap.to(window, { 
+        duration: 0.8, 
+        scrollTo: { y: element, offsetY: 80 }, 
+        ease: 'power3.inOut' 
+      });
       window.history.pushState(null, '', href);
     }
     setIsMenuOpen(false);

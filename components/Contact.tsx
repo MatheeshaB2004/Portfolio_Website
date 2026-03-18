@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Mail, Phone, Linkedin, Send } from 'lucide-react';
+import { Mail, Phone, Linkedin, Send, Github } from 'lucide-react';
 import { PERSONAL_DETAILS } from '../constants';
 import { useScrollReveal, fadeUp, fadeRight, staggerContainer } from '../hooks/useScrollReveal';
 
@@ -26,6 +26,7 @@ export const Contact: React.FC = () => {
     { icon: Mail,     label: 'Email',    value: PERSONAL_DETAILS.email,    href: `mailto:${PERSONAL_DETAILS.email}` },
     { icon: Phone,    label: 'Phone',    value: PERSONAL_DETAILS.phone,    href: `tel:${PERSONAL_DETAILS.phone}` },
     { icon: Linkedin, label: 'LinkedIn', value: PERSONAL_DETAILS.linkedin, href: `https://linkedin.com/in/${PERSONAL_DETAILS.linkedin}`, external: true },
+    { icon: Github,   label: 'GitHub',   value: PERSONAL_DETAILS.github,   href: `https://github.com/${PERSONAL_DETAILS.github}`, external: true },
   ];
 
   return (

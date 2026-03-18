@@ -1,7 +1,12 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
+import { gsap } from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { useGSAP } from '@gsap/react';
 import { useScrollReveal, fadeUp, staggerContainer } from '../hooks/useScrollReveal';
 import { PERSONAL_DETAILS } from '../constants';
+
+gsap.registerPlugin(ScrollTrigger, useGSAP);
 
 type GifFrame = {
   bitmap: ImageBitmap;
@@ -11,11 +16,9 @@ type GifFrame = {
 export const About: React.FC = () => {
   const heading = useScrollReveal();
   const content = useScrollReveal();
-  const sectionRef = useRef<HTMLDivElement>(null);
+  const sectionRef = useRef<HTMLElement>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const hasPlayed = useRef(false);
-  const playbackTimeoutRef = useRef<number | null>(null);
-  const playbackRunIdRef = useRef(0);
   const gifFramesRef = useRef<GifFrame[]>([]);
   const gifFramesPromiseRef = useRef<Promise<GifFrame[]> | null>(null);
   const gifBufferPromiseRef = useRef<Promise<ArrayBuffer> | null>(null);
@@ -37,10 +40,32 @@ export const About: React.FC = () => {
     ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
   };
 
-  const stopPlayback = () => {
-    if (playbackTimeoutRef.current !== null) {
-      window.clearTimeout(playbackTimeoutRef.current);
-      playbackTimeoutRef.current = null;
+  const drawInterpolatedFrame = (frames: GifFrame[], progress: number) => {
+    const canvas = canvasRef.current;
+    if (!canvas || frames.length === 0) return;
+
+    const bitmap = frames[0].bitmap;
+    if (canvas.width !== bitmap.width || canvas.height !== bitmap.height) {
+      canvas.width = bitmap.width;
+      canvas.height = bitmap.height;
+    }
+
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const exactIndex = Math.max(0, Math.min(progress, 1)) * (frames.length - 1);
+    const index1 = Math.floor(exactIndex);
+    const index2 = Math.min(index1 + 1, frames.length - 1);
+    const fraction = exactIndex - index1;
+
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.globalAlpha = 1;
+    ctx.drawImage(frames[index1].bitmap, 0, 0, canvas.width, canvas.height);
+    
+    if (fraction > 0.01 && index1 !== index2) {
+      ctx.globalAlpha = fraction;
+      ctx.drawImage(frames[index2].bitmap, 0, 0, canvas.width, canvas.height);
+      ctx.globalAlpha = 1;
     }
   };
 
@@ -64,7 +89,7 @@ export const About: React.FC = () => {
       }
 
       if (!gifBufferPromiseRef.current) {
-        gifBufferPromiseRef.current = fetch('/myanimation.gif', { cache: 'force-cache' }).then(async (response) => {
+        gifBufferPromiseRef.current = fetch('/myanimation.gif', { cache: 'no-cache' }).then(async (response) => {
           if (!response.ok) {
             throw new Error('Failed to fetch About GIF.');
           }
@@ -109,44 +134,6 @@ export const About: React.FC = () => {
     }
   };
 
-  const playDecodedFrames = (frames: GifFrame[], frameIndex: number, runId: number) => {
-    if (runId !== playbackRunIdRef.current || frames.length === 0) {
-      return;
-    }
-
-    const frame = frames[Math.min(frameIndex, frames.length - 1)];
-    drawFrame(frame.bitmap);
-
-    if (frameIndex >= frames.length - 1) {
-      stopPlayback();
-      return;
-    }
-
-    playbackTimeoutRef.current = window.setTimeout(() => {
-      playDecodedFrames(frames, frameIndex + 1, runId);
-    }, frame.durationMs);
-  };
-
-  const playGifForward = async () => {
-    stopPlayback();
-    const runId = playbackRunIdRef.current + 1;
-    playbackRunIdRef.current = runId;
-
-    try {
-      const frames = await loadGifFrames();
-
-      if (runId !== playbackRunIdRef.current || frames.length === 0) {
-        return;
-      }
-
-      playDecodedFrames(frames, 0, runId);
-    } catch (error) {
-      if (runId === playbackRunIdRef.current) {
-        console.error('Failed to play About GIF.', error);
-      }
-    }
-  };
-
   const loadFirstFrame = async (): Promise<ImageBitmap | null> => {
     if (firstFrameBitmapRef.current) {
       return firstFrameBitmapRef.current;
@@ -162,7 +149,7 @@ export const About: React.FC = () => {
     }
 
     if (!gifBufferPromiseRef.current) {
-      gifBufferPromiseRef.current = fetch('/myanimation.gif', { cache: 'force-cache' }).then(async (response) => {
+      gifBufferPromiseRef.current = fetch('/myanimation.gif', { cache: 'no-cache' }).then(async (response) => {
         if (!response.ok) {
           throw new Error('Failed to fetch About GIF.');
         }
@@ -210,8 +197,6 @@ export const About: React.FC = () => {
 
     return () => {
       isMounted = false;
-      playbackRunIdRef.current += 1;
-      stopPlayback();
       firstFrameBitmapRef.current?.close();
       firstFrameBitmapRef.current = null;
       gifFramesRef.current.forEach((frame) => frame.bitmap.close());
@@ -221,34 +206,21 @@ export const About: React.FC = () => {
     };
   }, []);
 
-  useEffect(() => {
-    const element = sectionRef.current;
-    if (!element) return;
-
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting && !hasPlayed.current) {
-          hasPlayed.current = true;
-          playGifForward();
+  useGSAP(() => {
+    ScrollTrigger.create({
+      trigger: sectionRef.current,
+      start: 'top 80px', // Starts pinning exactly where the navbar link jumps to (scroll-mt-20)
+      end: '+=3000', // Increased distance so the animation doesn't rush through
+      pin: containerRef.current, // Pin the inner wrapper, not the section anchor directly
+      scrub: 1, // Super smooth reaction time
+      onUpdate: (self) => {
+        const frames = gifFramesRef.current;
+        if (frames.length > 0) {
+          drawInterpolatedFrame(frames, self.progress);
         }
-      },
-      {
-        threshold: 0.01,
-        rootMargin: '100px 0px 100px 0px'
       }
-    );
-
-    observer.observe(element);
-
-    return () => {
-      observer.unobserve(element);
-      stopPlayback();
-    };
-  }, []);
-
-  const handleGifClick = () => {
-    void playGifForward();
-  };
+    });
+  }, { scope: sectionRef });
 
   return (
     <section
@@ -258,7 +230,7 @@ export const About: React.FC = () => {
     >
       <div className="ambient-orb ambient-orb-teal orb-top-right" />
 
-      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-12 xl:px-16">
+      <div ref={containerRef} className="max-w-[1440px] w-full mx-auto px-4 sm:px-6 lg:px-12 xl:px-16">
         <motion.div
           ref={heading.ref}
           animate={heading.controls}
@@ -306,8 +278,7 @@ export const About: React.FC = () => {
           >
             <div className="relative w-full max-w-[28rem] h-[32rem] md:h-[38rem]">
               <motion.div
-                onClick={handleGifClick}
-                className="absolute inset-0 overflow-hidden cursor-pointer"
+                className="absolute inset-0 overflow-hidden"
                 transition={{ duration: 0.5 }}
               >
                 <canvas

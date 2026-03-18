@@ -8,6 +8,7 @@ export const PERSONAL_DETAILS = {
   email: "matheesha.20240296@iit.ac.lk",
   phone: "+94 716435462",
   linkedin: "Matheesha-Talagune",
+  github: "MatheeshaB2004",
   location: "Sri Lanka"
 };
 
@@ -54,7 +55,7 @@ export const EDUCATION: EducationItem[] = [
     institution: "Informatics Institute of Technology (IIT), affiliated with University of Westminster",
     year: "2024 – 2028",
     details: [
-      "Currently pursuing 1st Year",
+      "Currently pursuing 2nd Year",
       "Focusing on Software Development, Web Technologies, and Algorithms"
     ]
   },
