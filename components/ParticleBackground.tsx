@@ -87,7 +87,7 @@ function spawnShootingStar(canvasW: number, canvasH: number): ShootingStar {
   };
 }
 
-export const ParticleBackground: React.FC<ParticleBackgroundProps> = ({ darkMode }) => {
+export const ParticleBackground: React.FC<ParticleBackgroundProps> = React.memo(({ darkMode }) => {
   const canvasRef            = useRef<HTMLCanvasElement>(null);
   const animFrameRef         = useRef<number>(0);
   const mouseRef             = useRef<{ x: number; y: number; active: boolean }>({ x: -9999, y: -9999, active: false });
@@ -202,6 +202,11 @@ export const ParticleBackground: React.FC<ParticleBackgroundProps> = ({ darkMode
 
     // ── DRAW LOOP ─────────────────────────────────────────────────────────
     const draw = () => {
+      animFrameRef.current = requestAnimationFrame(draw);
+
+      // Skip heavy drawing if tab is completely hidden
+      if (document.hidden) return;
+
       frameRef.current++;
       const t = frameRef.current;
       const isDark = document.documentElement.classList.contains('dark');
@@ -300,7 +305,6 @@ export const ParticleBackground: React.FC<ParticleBackgroundProps> = ({ darkMode
           ctx.stroke();
         }
 
-        animFrameRef.current = requestAnimationFrame(draw);
         return;
       }
 
@@ -508,8 +512,6 @@ export const ParticleBackground: React.FC<ParticleBackgroundProps> = ({ darkMode
         ctx.lineWidth = 1.2;
         ctx.stroke();
       }
-
-      animFrameRef.current = requestAnimationFrame(draw);
     };
 
     draw();
@@ -524,4 +526,4 @@ export const ParticleBackground: React.FC<ParticleBackgroundProps> = ({ darkMode
   }, [darkMode]);
 
   return <canvas ref={canvasRef} className="particle-canvas" />;
-};
+});

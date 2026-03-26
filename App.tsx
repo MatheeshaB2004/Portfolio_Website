@@ -1,18 +1,20 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, Suspense, lazy } from 'react';
 import { Header } from './components/Header';
 import { Hero } from './components/Hero';
-import { About } from './components/About';
-import { Education } from './components/Education';
-import { Skills } from './components/Skills';
-import { Projects } from './components/Projects';
-import { Achievements } from './components/Achievements';
-import { Contact } from './components/Contact';
-import { Footer } from './components/Footer';
-import { GeminiChat } from './components/GeminiChat';
-import { ScrollToTop } from './components/ScrollToTop';
 import { ParticleBackground } from './components/ParticleBackground';
 import { Loader } from './components/Loader';
 import { AnimatePresence } from 'framer-motion';
+
+// Lazy load below-the-fold components
+const About = lazy(() => import('./components/About').then(m => ({ default: m.About })));
+const Education = lazy(() => import('./components/Education').then(m => ({ default: m.Education })));
+const Skills = lazy(() => import('./components/Skills').then(m => ({ default: m.Skills })));
+const Projects = lazy(() => import('./components/Projects').then(m => ({ default: m.Projects })));
+const Achievements = lazy(() => import('./components/Achievements').then(m => ({ default: m.Achievements })));
+const Contact = lazy(() => import('./components/Contact').then(m => ({ default: m.Contact })));
+const Footer = lazy(() => import('./components/Footer').then(m => ({ default: m.Footer })));
+const GeminiChat = lazy(() => import('./components/GeminiChat').then(m => ({ default: m.GeminiChat })));
+const ScrollToTop = lazy(() => import('./components/ScrollToTop').then(m => ({ default: m.ScrollToTop })));
 
 const App: React.FC = () => {
   const [darkMode, setDarkMode] = useState<boolean>(true); // Space theme defaults to dark
@@ -59,20 +61,26 @@ const App: React.FC = () => {
         
         <main className="flex-grow">
           <Hero />
-          <About />
-          <Education />
-          <Skills />
-          <Projects />
-          <Achievements />
-          <Contact />
+          <Suspense fallback={<div className="min-h-[200px]" />}>
+            <About />
+            <Education />
+            <Skills />
+            <Projects />
+            <Achievements />
+            <Contact />
+          </Suspense>
         </main>
 
-        <Footer />
+        <Suspense fallback={null}>
+          <Footer />
+        </Suspense>
       </div>
 
-      <ScrollToTop />
-      {/* AI Assistant Floating Action Button */}
-      <GeminiChat />
+      <Suspense fallback={null}>
+        <ScrollToTop />
+        {/* AI Assistant Floating Action Button */}
+        <GeminiChat />
+      </Suspense>
     </div>
   );
 };

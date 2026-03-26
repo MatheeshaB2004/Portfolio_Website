@@ -10,16 +10,47 @@ export const Contact: React.FC = () => {
   const right = useScrollReveal();
 
   const [formData, setFormData] = useState({ name: '', email: '', message: '' });
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitMessage, setSubmitMessage] = useState<{ type: 'success' | 'error', text: string } | null>(null);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
     setFormData(prev => ({ ...prev, [name]: value }));
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    alert(`Thanks ${formData.name}! Your message has been "sent" (simulation).`);
-    setFormData({ name: '', email: '', message: '' });
+    setIsSubmitting(true);
+    setSubmitMessage(null);
+
+    try {
+      const response = await fetch("https://api.web3forms.com/submit", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+        body: JSON.stringify({
+          // Replace this with your Web3Forms Access Key
+          access_key: "dc425661-d1a8-40b1-bc1f-192c1c134b10", 
+          name: formData.name,
+          email: formData.email,
+          message: formData.message,
+        }),
+      });
+
+      const result = await response.json();
+      if (result.success) {
+        setSubmitMessage({ type: 'success', text: "Message sent successfully! I'll get back to you soon." });
+        setFormData({ name: '', email: '', message: '' });
+      } else {
+        setSubmitMessage({ type: 'error', text: "Something went wrong. Please try again later." });
+      }
+    } catch (error) {
+      setSubmitMessage({ type: 'error', text: "Failed to send message. Please check your connection." });
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const contactItems = [
@@ -128,19 +159,47 @@ export const Contact: React.FC = () => {
               </div>
               <motion.button
                 type="submit"
-                whileHover={{ scale: 1.03 }}
-                whileTap={{ scale: 0.97 }}
-                className="w-full flex justify-center items-center py-3 px-6 border border-transparent rounded-lg shadow-sm text-base font-medium text-white bg-primary hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary transition-colors"
+                disabled={isSubmitting}
+                whileHover={{ scale: isSubmitting ? 1 : 1.03 }}
+                whileTap={{ scale: isSubmitting ? 1 : 0.97 }}
+                className={`w-full flex justify-center items-center py-3 px-6 border border-transparent rounded-lg shadow-sm text-base font-medium text-white transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary ${
+                  isSubmitting ? 'bg-gray-400 cursor-not-allowed' : 'bg-primary hover:bg-blue-700'
+                }`}
               >
-                <motion.span
-                  className="flex items-center"
-                  whileHover={{ x: 2 }}
-                  transition={{ type: 'spring', stiffness: 200 }}
-                >
-                  <Send className="w-5 h-5 mr-2" />
-                  Send Message
-                </motion.span>
+                {isSubmitting ? (
+                  <span className="flex items-center">
+                    <svg className="animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                    </svg>
+                    Sending...
+                  </span>
+                ) : (
+                  <motion.span
+                    className="flex items-center"
+                    whileHover={{ x: 2 }}
+                    transition={{ type: 'spring', stiffness: 200 }}
+                  >
+                    <Send className="w-5 h-5 mr-2" />
+                    Send Message
+                  </motion.span>
+                )}
               </motion.button>
+
+              {/* Status Message */}
+              {submitMessage && (
+                <motion.div
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  className={`p-4 rounded-lg text-sm text-center ${
+                    submitMessage.type === 'success' 
+                      ? 'bg-green-50 text-green-800 dark:bg-green-900/30 dark:text-green-300 border border-green-200 dark:border-green-800' 
+                      : 'bg-red-50 text-red-800 dark:bg-red-900/30 dark:text-red-300 border border-red-200 dark:border-red-800'
+                  }`}
+                >
+                  {submitMessage.text}
+                </motion.div>
+              )}
             </form>
           </motion.div>
         </div>
