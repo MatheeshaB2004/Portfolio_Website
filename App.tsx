@@ -11,15 +11,25 @@ import { Footer } from './components/Footer';
 import { GeminiChat } from './components/GeminiChat';
 import { ScrollToTop } from './components/ScrollToTop';
 import { ParticleBackground } from './components/ParticleBackground';
+import { Loader } from './components/Loader';
+import { AnimatePresence } from 'framer-motion';
 
 const App: React.FC = () => {
   const [darkMode, setDarkMode] = useState<boolean>(true); // Space theme defaults to dark
+  const [loading, setLoading] = useState<boolean>(true);
 
   useEffect(() => {
     // Check system preference on mount
     if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
       setDarkMode(true);
     }
+
+    // Simulate loading sequence
+    const timer = setTimeout(() => {
+      setLoading(false);
+    }, 2000);
+
+    return () => clearTimeout(timer);
   }, []);
 
   useEffect(() => {
@@ -36,6 +46,10 @@ const App: React.FC = () => {
 
   return (
     <div className="min-h-screen flex flex-col relative">
+      <AnimatePresence mode="wait">
+        {loading && <Loader key="loader" />}
+      </AnimatePresence>
+
       {/* Global particle constellation canvas — fixed behind all content */}
       <ParticleBackground darkMode={darkMode} />
 
