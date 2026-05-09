@@ -83,15 +83,16 @@ export const Hero: React.FC = () => {
             Contact Me
           </motion.a>
 
-          <motion.button
-            onClick={() => alert('Resume download simulation')}
+          <motion.a
+            href="/Matheesha_Talagune_Software_Intern_CV.pdf"
+            download
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.97 }}
             className="inline-flex items-center justify-center px-6 py-3 border border-gray-300 dark:border-gray-600 text-base font-medium rounded-lg text-gray-700 dark:text-gray-200 bg-white dark:bg-slate-800 hover:bg-gray-50 dark:hover:bg-slate-700 transition-colors duration-200"
           >
             <Download className="mr-2 -ml-1 h-5 w-5" />
             Resume
-          </motion.button>
+          </motion.a>
         </motion.div>
       </motion.div>
     </section>

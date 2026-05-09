@@ -28,20 +28,37 @@ export const Header: React.FC<HeaderProps> = ({ darkMode, toggleTheme }) => {
   // Track which section is currently in view
   useEffect(() => {
     const sectionIds = navLinks.map(l => l.href.replace('#', ''));
-    const observers: IntersectionObserver[] = [];
+    const observedIds = new Set<string>();
 
-    sectionIds.forEach(id => {
-      const el = document.getElementById(id);
-      if (!el) return;
-      const observer = new IntersectionObserver(
-        ([entry]) => { if (entry.isIntersecting) setActiveSection(id); },
-        { rootMargin: '-40% 0px -55% 0px', threshold: 0 }
-      );
-      observer.observe(el);
-      observers.push(observer);
-    });
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        const targetId = entry.target.getAttribute('id');
+        if (entry.isIntersecting && targetId) {
+          setActiveSection(targetId);
+        }
+      },
+      { rootMargin: '-40% 0px -55% 0px', threshold: 0 }
+    );
 
-    return () => observers.forEach(o => o.disconnect());
+    const observeSections = () => {
+      sectionIds.forEach(id => {
+        if (observedIds.has(id)) return;
+        const el = document.getElementById(id);
+        if (!el) return;
+        observer.observe(el);
+        observedIds.add(id);
+      });
+    };
+
+    observeSections();
+
+    const mutationObserver = new MutationObserver(() => observeSections());
+    mutationObserver.observe(document.body, { childList: true, subtree: true });
+
+    return () => {
+      mutationObserver.disconnect();
+      observer.disconnect();
+    };
   }, []);
 
   const handleNavClick = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
