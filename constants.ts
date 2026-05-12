@@ -5,7 +5,7 @@ export const PERSONAL_DETAILS = {
   role: "Computer Science Undergraduate",
   tagline: "Aspiring software engineer seeking industry placement to improve problem solving, coding, and teamwork skills.",
   summary: "I am a driven Computer Science undergraduate with a solid foundation in software development and web technologies. I have hands-on experience with small full stack and academic group projects. I am motivated to learn, collaborate, and grow as a software engineer.",
-  email: "matheesha.20240296@iit.ac.lk",
+  email: "matheeshabandara4@gmail.com",
   phone: "+94 716435462",
   linkedin: "Matheesha-Talagune",
   github: "MatheeshaB2004",
