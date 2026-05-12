@@ -91,6 +91,7 @@ export const ParticleBackground: React.FC<ParticleBackgroundProps> = React.memo(
   const canvasRef            = useRef<HTMLCanvasElement>(null);
   const animFrameRef         = useRef<number>(0);
   const mouseRef             = useRef<{ x: number; y: number; active: boolean }>({ x: -9999, y: -9999, active: false });
+  const smoothMouseRef       = useRef<{ x: number; y: number }>({ x: -9999, y: -9999 });
   const starsRef             = useRef<Star[]>([]);
   const milkyWayRef          = useRef<Star[]>([]);   // static micro-stars for MW band
   const shootingStarsRef     = useRef<ShootingStar[]>([]);
@@ -105,13 +106,15 @@ export const ParticleBackground: React.FC<ParticleBackgroundProps> = React.memo(
     if (!ctx) return;
 
     // ── CONSTANTS ─────────────────────────────────────────────────────────
-    const NEAR_COUNT      = 60;    // larger, parallax-heavy stars
-    const FAR_COUNT       = 160;   // tiny distant stars
-    const MW_COUNT        = 300;   // Milky Way band micro-stars
-    const REPEL_RADIUS    = 100;
-    const REPEL_FORCE     = 2.0;
-    const RETURN_SPEED    = 0.025;
-    const CURSOR_LINE_DIST = 170;
+    const NEAR_COUNT       = 80;    // larger, parallax-heavy stars
+    const FAR_COUNT        = 220;   // tiny distant stars
+    const MW_COUNT         = 420;   // Milky Way band micro-stars
+    const REPEL_RADIUS     = 140;
+    const REPEL_FORCE      = 1.25;
+    const SWIRL_RADIUS     = 180;
+    const SWIRL_FORCE      = 0.55;
+    const RETURN_SPEED     = 0.02;
+    const CURSOR_LINE_DIST = 210;
 
     const resize = () => {
       canvas.width  = window.innerWidth;
@@ -217,17 +220,29 @@ export const ParticleBackground: React.FC<ParticleBackgroundProps> = React.memo(
 
       if (!isDark) {
         const mouse = mouseRef.current;
+        const smoothMouse = smoothMouseRef.current;
+        if (mouse.active) {
+          smoothMouse.x += (mouse.x - smoothMouse.x) * 0.14;
+          smoothMouse.y += (mouse.y - smoothMouse.y) * 0.14;
+        }
 
         // Update star positions — same cursor repulsion + spring return
         for (const s of starsRef.current) {
           if (mouse.active) {
-            const dx = s.x - mouse.x;
-            const dy = s.y - mouse.y;
+            const dx = s.x - smoothMouse.x;
+            const dy = s.y - smoothMouse.y;
             const dist = Math.hypot(dx, dy);
             if (dist < REPEL_RADIUS && dist > 0) {
               const push = (1 - dist / REPEL_RADIUS) * REPEL_FORCE * s.parallaxFactor;
               s.x += (dx / dist) * push;
               s.y += (dy / dist) * push;
+            }
+            if (dist < SWIRL_RADIUS && dist > 0) {
+              const swirl = (1 - dist / SWIRL_RADIUS) * SWIRL_FORCE * (s.layer === 'near' ? 1 : 0.6);
+              const tx = -dy / dist;
+              const ty = dx / dist;
+              s.x += tx * swirl;
+              s.y += ty * swirl;
             }
           }
           s.x += (s.baseX - s.x) * RETURN_SPEED;
@@ -254,14 +269,14 @@ export const ParticleBackground: React.FC<ParticleBackgroundProps> = React.memo(
         // Cursor web — lines from cursor to nearby dots
         if (mouse.active) {
           for (const s of starsRef.current) {
-            const dist = Math.hypot(s.x - mouse.x, s.y - mouse.y);
+            const dist = Math.hypot(s.x - smoothMouse.x, s.y - smoothMouse.y);
             if (dist < CURSOR_LINE_DIST) {
               const alpha = (1 - dist / CURSOR_LINE_DIST) * 0.3;
-              const grad = ctx.createLinearGradient(mouse.x, mouse.y, s.x, s.y);
+              const grad = ctx.createLinearGradient(smoothMouse.x, smoothMouse.y, s.x, s.y);
               grad.addColorStop(0, `rgba(79, 110, 247, ${alpha})`);
               grad.addColorStop(1, 'rgba(79, 110, 247, 0)');
               ctx.beginPath();
-              ctx.moveTo(mouse.x, mouse.y);
+              ctx.moveTo(smoothMouse.x, smoothMouse.y);
               ctx.lineTo(s.x, s.y);
               ctx.strokeStyle = grad;
               ctx.lineWidth = 0.6;
@@ -269,16 +284,17 @@ export const ParticleBackground: React.FC<ParticleBackgroundProps> = React.memo(
             }
           }
           // Cursor glow dot
-          const cg = ctx.createRadialGradient(mouse.x, mouse.y, 0, mouse.x, mouse.y, 16);
+          const pulse = 16 + (Math.sin(t * 0.05) + 1) * 2.5;
+          const cg = ctx.createRadialGradient(smoothMouse.x, smoothMouse.y, 0, smoothMouse.x, smoothMouse.y, pulse);
           cg.addColorStop(0,   'rgba(79, 110, 247, 0.35)');
           cg.addColorStop(0.5, 'rgba(79, 110, 247, 0.08)');
           cg.addColorStop(1,   'rgba(79, 110, 247, 0)');
           ctx.beginPath();
-          ctx.arc(mouse.x, mouse.y, 16, 0, Math.PI * 2);
+          ctx.arc(smoothMouse.x, smoothMouse.y, pulse, 0, Math.PI * 2);
           ctx.fillStyle = cg;
           ctx.fill();
           ctx.beginPath();
-          ctx.arc(mouse.x, mouse.y, 2, 0, Math.PI * 2);
+          ctx.arc(smoothMouse.x, smoothMouse.y, 2, 0, Math.PI * 2);
           ctx.fillStyle = 'rgba(79, 110, 247, 0.7)';
           ctx.fill();
         }
@@ -309,6 +325,11 @@ export const ParticleBackground: React.FC<ParticleBackgroundProps> = React.memo(
       }
 
       const mouse = mouseRef.current;
+      const smoothMouse = smoothMouseRef.current;
+      if (mouse.active) {
+        smoothMouse.x += (mouse.x - smoothMouse.x) * 0.12;
+        smoothMouse.y += (mouse.y - smoothMouse.y) * 0.12;
+      }
 
       // ── NEBULA CLOUDS ──────────────────────────────────────────────────
       for (const nb of nebulasRef.current) {
@@ -346,13 +367,20 @@ export const ParticleBackground: React.FC<ParticleBackgroundProps> = React.memo(
 
         // Cursor parallax repulsion (layer-aware)
         if (mouse.active) {
-          const dx = s.x - mouse.x;
-          const dy = s.y - mouse.y;
+          const dx = s.x - smoothMouse.x;
+          const dy = s.y - smoothMouse.y;
           const dist = Math.hypot(dx, dy);
           if (dist < REPEL_RADIUS && dist > 0) {
             const push = (1 - dist / REPEL_RADIUS) * REPEL_FORCE * s.parallaxFactor;
             s.x += (dx / dist) * push;
             s.y += (dy / dist) * push;
+          }
+          if (dist < SWIRL_RADIUS && dist > 0) {
+            const swirl = (1 - dist / SWIRL_RADIUS) * SWIRL_FORCE * (s.layer === 'near' ? 1 : 0.6) * s.parallaxFactor;
+            const tx = -dy / dist;
+            const ty = dx / dist;
+            s.x += tx * swirl;
+            s.y += ty * swirl;
           }
         }
 
@@ -361,8 +389,8 @@ export const ParticleBackground: React.FC<ParticleBackgroundProps> = React.memo(
         s.y += (s.baseY - s.y) * RETURN_SPEED;
 
         // Very slow ambient drift
-        s.baseX += (Math.random() - 0.5) * 0.03;
-        s.baseY += (Math.random() - 0.5) * 0.03;
+        s.baseX += (Math.random() - 0.5) * (s.layer === 'near' ? 0.05 : 0.03);
+        s.baseY += (Math.random() - 0.5) * (s.layer === 'near' ? 0.05 : 0.03);
         if (s.baseX < 0)             s.baseX = canvas.width;
         if (s.baseX > canvas.width)  s.baseX = 0;
         if (s.baseY < 0)             s.baseY = canvas.height;
@@ -418,14 +446,14 @@ export const ParticleBackground: React.FC<ParticleBackgroundProps> = React.memo(
       // ── CURSOR WEB + GLOW ─────────────────────────────────────────────
       if (mouse.active) {
         for (const s of starsRef.current) {
-          const dist = Math.hypot(s.x - mouse.x, s.y - mouse.y);
+          const dist = Math.hypot(s.x - smoothMouse.x, s.y - smoothMouse.y);
           if (dist < CURSOR_LINE_DIST) {
             const alpha = (1 - dist / CURSOR_LINE_DIST) * (s.layer === 'near' ? 0.45 : 0.20);
-            const grad = ctx.createLinearGradient(mouse.x, mouse.y, s.x, s.y);
+            const grad = ctx.createLinearGradient(smoothMouse.x, smoothMouse.y, s.x, s.y);
             grad.addColorStop(0, `rgba(${s.color}, ${alpha})`);
             grad.addColorStop(1, 'rgba(255,255,255,0)');
             ctx.beginPath();
-            ctx.moveTo(mouse.x, mouse.y);
+            ctx.moveTo(smoothMouse.x, smoothMouse.y);
             ctx.lineTo(s.x, s.y);
             ctx.strokeStyle = grad;
             ctx.lineWidth = s.layer === 'near' ? 0.8 : 0.4;
@@ -433,24 +461,25 @@ export const ParticleBackground: React.FC<ParticleBackgroundProps> = React.memo(
           }
         }
         // Cursor glow
-        const cg = ctx.createRadialGradient(mouse.x, mouse.y, 0, mouse.x, mouse.y, 18);
+        const pulse = 18 + (Math.sin(t * 0.05) + 1) * 3;
+        const cg = ctx.createRadialGradient(smoothMouse.x, smoothMouse.y, 0, smoothMouse.x, smoothMouse.y, pulse);
         cg.addColorStop(0,   'rgba(180, 200, 255, 0.6)');
         cg.addColorStop(0.4, 'rgba(130, 160, 255, 0.15)');
         cg.addColorStop(1,   'rgba(0,0,0,0)');
         ctx.beginPath();
-        ctx.arc(mouse.x, mouse.y, 18, 0, Math.PI * 2);
+        ctx.arc(smoothMouse.x, smoothMouse.y, pulse, 0, Math.PI * 2);
         ctx.fillStyle = cg;
         ctx.fill();
         // Tiny bright center dot
         ctx.beginPath();
-        ctx.arc(mouse.x, mouse.y, 2.5, 0, Math.PI * 2);
+        ctx.arc(smoothMouse.x, smoothMouse.y, 2.5, 0, Math.PI * 2);
         ctx.fillStyle = 'rgba(220, 235, 255, 0.9)';
         ctx.fill();
       }
 
       // ── SHOOTING STARS ─────────────────────────────────────────────────
       // Ambient spawn: ~every 3s ordinarily, ~every 1.5s during active mouse
-      if (Math.random() < (mouse.active ? 0.006 : 0.004)) {
+      if (Math.random() < (mouse.active ? 0.0065 : 0.0045)) {
         shootingStarsRef.current.push(spawnShootingStar(canvas.width, canvas.height));
       }
 
