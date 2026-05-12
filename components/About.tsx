@@ -20,6 +20,7 @@ export const About: React.FC = () => {
   const firstFrameBitmapRef = useRef<ImageBitmap | null>(null);
   const animationFrameRef = useRef<number | null>(null);
   const isPlayingRef = useRef(false);
+  const wasVisibleRef = useRef(false);
 
   const drawFrame = (bitmap: ImageBitmap) => {
     const canvas = canvasRef.current;
@@ -208,13 +209,37 @@ export const About: React.FC = () => {
 
     void renderFirstFrame();
     void loadGifFrames()
-      .then(() => playFromStart())
       .catch((error) => {
-        console.error('Failed to play About GIF on load.', error);
+        console.error('Failed to preload About GIF frames.', error);
       });
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) {
+            wasVisibleRef.current = false;
+            return;
+          }
+
+          if (!wasVisibleRef.current) {
+            wasVisibleRef.current = true;
+            void playFromStart().catch((error) => {
+              console.error('Failed to play About GIF on view.', error);
+            });
+          }
+        });
+      },
+      { threshold: 0.35 }
+    );
+
+    const section = sectionRef.current;
+    if (section) {
+      observer.observe(section);
+    }
 
     return () => {
       isMounted = false;
+      observer.disconnect();
       stopPlayback();
       firstFrameBitmapRef.current?.close();
       firstFrameBitmapRef.current = null;
